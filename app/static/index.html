@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM — управленческая аналитика</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317211d'/%3E%3Cpath d='M4 4h8v2H6v1.5h5v2H6V11h6v2H4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand">
+        <span class="brand-name">EXPIM</span>
+        <span class="brand-sub">Управленческая аналитика</span>
+      </div>
+      <form class="period" id="period" aria-label="Период">
+        <div class="presets" role="group" aria-label="Быстрый выбор периода">
+          <button type="button" data-preset="all">Всё время</button>
+          <button type="button" data-preset="month">Этот месяц</button>
+          <button type="button" data-preset="week">7 дней</button>
+        </div>
+        <label class="date-field">с <input type="date" id="date-from" name="date_from"></label>
+        <label class="date-field">по <input type="date" id="date-to" name="date_to"></label>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" aria-live="polite">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero-title">Считаем…</h1>
+      <p class="hero-sub" id="hero-sub"></p>
+      <div id="hero-split"></div>
+      <div class="figures" id="figures"></div>
+      <p class="hint">Любая сумма на странице открывает операции, из которых она сложилась.</p>
+    </section>
+
+    <section aria-labelledby="h-products">
+      <h2 id="h-products">Какие товары приносят прибыль</h2>
+      <div class="table-scroll" id="products-table"></div>
+    </section>
+
+    <section aria-labelledby="h-marketplaces">
+      <h2 id="h-marketplaces">Как работают площадки</h2>
+      <div class="table-scroll" id="marketplaces-table"></div>
+    </section>
+
+    <section aria-labelledby="h-expenses">
+      <h2 id="h-expenses">Где самые высокие расходы</h2>
+      <p class="insight" id="expenses-insight"></p>
+      <div class="table-scroll" id="expenses-table"></div>
+    </section>
+
+    <section aria-labelledby="h-stock">
+      <h2 id="h-stock">Деньги в товарных остатках</h2>
+      <p class="insight" id="stock-insight"></p>
+      <div class="table-scroll" id="stock-table"></div>
+    </section>
+
+    <section aria-labelledby="h-ops">
+      <div class="ops-head">
+        <h2 id="h-ops">Операции</h2>
+        <div class="tabs" role="tablist" aria-label="Тип операций">
+          <button role="tab" id="tab-sales" aria-controls="ops-table" aria-selected="true" data-tab="sales">Продажи</button>
+          <button role="tab" id="tab-purchases" aria-controls="ops-table" aria-selected="false" data-tab="purchases">Поступления</button>
+        </div>
+        <div class="ops-actions">
+          <button class="btn" id="add-purchase">Добавить поступление</button>
+          <button class="btn btn-primary" id="add-sale">Добавить продажу</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="ops-table" role="tabpanel"></div>
+    </section>
+
+    <footer class="tools">
+      <p>Данные прототипа — тестовые. Продажи загружены через имитацию ответов площадок.</p>
+      <div class="tools-actions">
+        <button class="btn" id="reimport">Повторить импорт с площадок</button>
+        <button class="btn" id="reset">Вернуть тестовые данные</button>
+      </div>
+    </footer>
+  </main>
+
+  <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title"></h2>
+        <p class="drawer-scope" id="drawer-scope"></p>
+      </div>
+      <button class="btn" id="drawer-close">Закрыть</button>
+    </div>
+    <p class="drawer-formula" id="drawer-formula"></p>
+    <div class="table-scroll" id="drawer-body"></div>
+  </dialog>
+
+  <dialog class="modal" id="purchase-dialog" aria-labelledby="purchase-title">
+    <form id="purchase-form" method="dialog" novalidate>
+      <h2 id="purchase-title">Новое поступление</h2>
+      <label>Товар
+        <select name="product" required></select>
+      </label>
+      <label class="new-product" hidden>Название нового товара
+        <input name="product_name" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <label>Дата поступления
+        <input name="purchase_date" type="date" required>
+      </label>
+      <div class="row">
+        <label>Количество, шт.
+          <input name="quantity" type="number" min="1" step="1" required inputmode="numeric">
+        </label>
+        <label>Цена закупки за штуку, ₽
+          <input name="unit_cost" type="number" min="0" step="0.01" required inputmode="decimal">
+        </label>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-cancel>Отмена</button>
+        <button type="submit" class="btn btn-primary">Добавить поступление</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="sale-dialog" aria-labelledby="sale-title">
+    <form id="sale-form" method="dialog" novalidate>
+      <h2 id="sale-title">Новая продажа</h2>
+      <div class="row">
+        <label>Площадка
+          <select name="marketplace_id" required></select>
+        </label>
+        <label>Товар
+          <select name="product_id" required></select>
+        </label>
+      </div>
+      <label>Дата продажи
+        <input name="sale_date" type="date" required>
+      </label>
+      <div class="row">
+        <label>Количество, шт.
+          <input name="quantity" type="number" min="1" step="1" required inputmode="numeric">
+        </label>
+        <label>Цена за штуку, ₽
+          <input name="unit_price" type="number" min="0" step="0.01" required inputmode="decimal">
+        </label>
+      </div>
+      <fieldset>
+        <legend>Расходы площадки на эту продажу, ₽</legend>
+        <div class="row row-3">
+          <label>Комиссия
+            <input name="commission" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+          </label>
+          <label>Логистика
+            <input name="logistics" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+          </label>
+          <label>Реклама
+            <input name="advertising" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+          </label>
+        </div>
+      </fieldset>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-cancel>Отмена</button>
+        <button type="submit" class="btn btn-primary">Добавить продажу</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

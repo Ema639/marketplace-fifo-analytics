@@ -1,0 +1,19 @@
+{
+  "_comment": "Упрощённая имитация ответа площадки для прототипа. Это не реальная схема Ozon Seller API.",
+  "result": {
+    "postings": [
+      {
+        "posting_number": "OZ-0001",
+        "delivered_at": "2026-12-05",
+        "products": [{"sku": 180000001, "quantity": 2, "price": "1500.00"}],
+        "financial": {"commission": "300.00", "logistics": "100.00", "advertising": "150.00"}
+      },
+      {
+        "posting_number": "OZ-0002",
+        "delivered_at": "2026-12-07",
+        "products": [{"sku": 180000002, "quantity": 2, "price": "1200.00"}],
+        "financial": {"commission": "240.00", "logistics": "120.00", "advertising": "80.00"}
+      }
+    ]
+  }
+}

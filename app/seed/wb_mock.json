@@ -1,0 +1,15 @@
+{
+  "_comment": "Упрощённая имитация ответа площадки для прототипа. Это не реальная схема Wildberries API.",
+  "sales": [
+    {
+      "srid": "WB-0001",
+      "date": "2026-12-06",
+      "nmId": 250000001,
+      "quantity": 1,
+      "retail_price": 1500,
+      "commission": 150,
+      "delivery": 50,
+      "advert": 100
+    }
+  ]
+}
